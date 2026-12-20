@@ -24,6 +24,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--ln);z-index:900}
 .tab{flex:1;max-width:170px;background:none;border:0;color:var(--mu);font:600 12px inherit;padding:6px;border-radius:12px;cursor:pointer}.tab b{display:block;font-size:21px;font-weight:400}.tab.on{color:var(--ac)}
 #map{height:calc(100dvh - 230px);min-height:320px;border-radius:20px;margin-top:12px;overflow:hidden}
+.fld{flex:1;min-width:0;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px 12px;font:inherit;outline:none}.btn{display:inline-block;background:var(--ac);color:#06203a;border:0;border-radius:12px;padding:11px 16px;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
 .foot{text-align:center;font-size:11px;color:var(--mu);margin:22px 0 4px}
 </style></head><body>
 <div class="top"><div class="in" id="top"></div></div><main id="main"></main>
@@ -42,12 +43,19 @@ const fd=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const byId=id=>D.stops.find(s=>s[0]==id),nearest=n=>[...D.stops].sort((a,b)=>dist(pos[0],pos[1],a[3],a[4])-dist(pos[0],pos[1],b[3],b[4])).slice(0,n);
 const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
 const mm=m=>m<1?'Ora':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+'′';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const walkURL=(a,o)=>isIOS?`https://maps.apple.com/?daddr=${a},${o}&dirflg=w`:`https://www.google.com/maps/dir/?api=1&destination=${a},${o}&travelmode=walking`;
+const tripURL=q=>{q=/milan/i.test(q)?q:q+', Milano';const e=encodeURIComponent(q);return isIOS?`https://maps.apple.com/?daddr=${e}&dirflg=r`:`https://www.google.com/maps/dir/?api=1&destination=${e}&travelmode=transit`};
+const walk=s=>`<a class="btn" style="display:block;text-align:center;margin:12px 0 0" href="${walkURL(s[3],s[4])}" target="_blank" rel="noopener">🚶 Portami alla fermata</a>`;
+const PLAN='<h2>🧭 Pianifica un tragitto</h2><div class="card" style="cursor:default"><input id="dst" class="fld" placeholder="Dove vuoi andare?" enterkeyhint="go" autocomplete="off"><button class="btn" id="go">Vai</button></div><div class="sub" style="margin:-2px 4px 0">Si apre l’app mappe con i mezzi pubblici, partendo da dove sei.</div>';
 const FOOT='<div class="foot">Dati: Comune di Milano / ATM, CC BY 4.0 · Mappa © OpenStreetMap</div>';
 const head=(x='')=>`<div class="row"><h1 class="grow">Milano<span>Bus</span></h1><button class="ib" id="th" aria-label="Tema">🌓</button></div>${x}`;
 const stopCard=s=>`<div class="card" data-id="${esc(s[0])}"><div class="grow"><div class="nm">${esc(tc(s[2]))}</div><div class="sub">Cod. ${esc(s[1]||s[0])} · ${esc(s[5].slice(0,7).join(' · '))}${pos?' · '+fd(dist(pos[0],pos[1],s[3],s[4])):''}</div></div><span class="chev">›</span></div>`;
 function bind(){document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openStop(e.dataset.id));
  const t=$('#th');if(t)t.onclick=()=>{R.dataset.t=R.dataset.t=='dark'?'light':'dark';wr('t',R.dataset.t)};
- const l=$('#loc');if(l)l.onclick=locate}
+ const l=$('#loc');if(l)l.onclick=locate;
+ const go=()=>{const v=($('#dst')||{}).value;if(v&&v.trim())window.open(tripURL(v.trim()),'_blank','noopener')};
+ const g=$('#go');if(g){g.onclick=go;$('#dst').onkeydown=e=>{if(e.key=='Enter')go()}}}
 function locate(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];render()},()=>{const l=$('#loc');if(l)l.textContent='Posizione non disponibile: usa la ricerca'})}
 function results(q){q=q.trim().toLowerCase();if(!q)return'';
  const r=D.stops.filter(s=>s[2].toLowerCase().includes(q)||String(s[1]).toLowerCase()==q||s[0].toLowerCase()==q||s[5].some(l=>l.toLowerCase()==q)).slice(0,30);
@@ -58,7 +66,7 @@ const dep=x=>{const m=Math.round((x[0]-Date.now())/6e4);return`<div class="card 
 function render(){clearInterval(tm);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v==(view=='stop'?prev:view)));
  if(!D)return;if(view=='stop')return stopView();
  if(view=='home'){$('#top').innerHTML=head('<input id="q" type="search" placeholder="Cerca linea, fermata o codice" autocomplete="off">');
-  let h='<div id="res"></div><div id="home">';const f=fav.map(byId).filter(Boolean);
+  let h='<div id="res"></div><div id="home">'+PLAN;const f=fav.map(byId).filter(Boolean);
   if(pos)h+='<h2>⏱ Prossimi bus</h2><div id="nx"><div class="sub">Caricamento…</div></div><h2>📍 Vicino a te</h2>'+nearest(5).map(stopCard).join('');
   else h+='<h2>📍 Vicino a te</h2><div class="card" id="loc"><span>📍</span><div class="grow">Consenti la posizione per vedere le fermate vicine</div></div>';
   if(f.length)h+='<h2>⭐ Preferiti</h2>'+f.map(stopCard).join('');
@@ -78,7 +86,7 @@ async function openStop(id){if(view!='stop')prev=view;view='stop';cur=id;$('#mai
 function stopView(){const s=byId(cur),c=cache[cur];if(!s||!c)return;const isF=fav.includes(cur),f=$('#fv');f.textContent=isF?'★':'☆';
  f.onclick=()=>{fav=isF?fav.filter(i=>i!=cur):[...fav,cur];wr('fav',fav);stopView()};
  const old=(Date.now()-new Date(c.d+'T00:00:00').getTime())/864e5>=2,d=deps(c,12);
- $('#main').innerHTML='<div class="note">🕒 <b>Orari programmati</b> (teorici): non includono ritardi o traffico. Il tempo reale non è ancora collegato.</div>'+(old?'<div class="warn">Dati non aggiornati: gli orari potrebbero non essere corretti.</div>':'')+(d.map(dep).join('')||'<div class="sub">Nessun passaggio programmato a breve.</div>')+FOOT}
+ $('#main').innerHTML=walk(s)+'<div class="note">🕒 <b>Orari programmati</b> (teorici): non includono ritardi o traffico. Il tempo reale non è ancora collegato.</div>'+(old?'<div class="warn">Dati non aggiornati: gli orari potrebbero non essere corretti.</div>':'')+(d.map(dep).join('')||'<div class="sub">Nessun passaggio programmato a breve.</div>')+FOOT}
 const LC='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.';
 const loadL=()=>window.L?Promise.resolve():new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=LC+'min.css';document.head.append(l);const s=document.createElement('script');s.src=LC+'min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function mapView(){$('#top').innerHTML=head();$('#main').innerHTML='<div id="map"></div><div class="note" id="mh">Avvicina la mappa per vedere le fermate.</div>'+FOOT;$('#th').onclick=()=>{R.dataset.t=R.dataset.t=='dark'?'light':'dark';wr('t',R.dataset.t)};
