@@ -1,62 +1,95 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MilanoBus</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0b2447">
+<title>MilanoBus</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="theme-color" content="#0b2447"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--tx:#0b2447;--mu:#5b6b85;--ac:#19a7ce;--ln:#e1e8f2;--ok:#e8f7ee;--okt:#13703a}
-:root[data-t=dark]{--bg:#07142b;--card:#0f2347;--tx:#eaf2ff;--mu:#9fb2d1;--ac:#4cc9f0;--ln:#1c335e;--ok:#0f3a2a;--okt:#6ee7a4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:560px;margin:auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:26px}h1 span{color:var(--ac)}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;background:var(--card);color:var(--tx);padding:10px 14px;border:1px solid var(--ln)}
-input{width:100%;font:inherit;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);margin:14px 0 8px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:20px 4px 8px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer;animation:in .25s}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.grow{flex:1;min-width:0}.nm{font-weight:600}.sub{color:var(--mu);font-size:13px}
-.ln{background:var(--ac);color:#06203a;font-weight:700;border-radius:9px;padding:4px 9px;min-width:44px;text-align:center}
-.min{font-weight:700;font-size:20px;text-align:right}.soon{background:var(--ok)}.soon .min{color:var(--okt)}
-.tag{font-size:11px;color:var(--mu)}.warn{background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
-.star{font-size:22px;background:none;border:0;padding:4px}
-</style></head><body><main>
-<header><h1>Milano<span>Bus</span></h1><button id="th" aria-label="Tema">🌓</button></header>
-<input id="q" type="search" placeholder="Cerca linea (es. 90), fermata o codice" autocomplete="off">
-<div id="v"></div></main>
+:root{--bg:#f2f5fa;--card:#fff;--tx:#0b2447;--mu:#64748b;--ac:#1d9bd1;--ln:#e3e9f3;--sh:0 4px 18px rgba(11,36,71,.08);--soon:#dcfce7;--soont:#15803d}
+[data-t=dark]{--bg:#060f20;--card:#0f2040;--tx:#eaf2ff;--mu:#9fb2d1;--ac:#4cc9f0;--ln:#1b305a;--sh:none;--soon:#0f3d2b;--soont:#6ee7a4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(160deg,#0b2447,#1a3a73);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 20px;border-radius:0 0 26px 26px}
+.in{max-width:560px;margin:auto}.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+h1{margin:0;font-size:26px;letter-spacing:-.5px}h1 span{color:#4cc9f0}
+.ib{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer}
+#q{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px 16px;font:inherit;background:rgba(255,255,255,.96);color:#0b2447;outline:none}
+main{max-width:560px;margin:auto;padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:20px 4px 8px}
+.card{background:var(--card);border-radius:18px;padding:13px 14px;margin-bottom:9px;display:flex;gap:12px;align-items:center;box-shadow:var(--sh);border:1px solid var(--ln);cursor:pointer;animation:in .3s both;transition:transform .15s}
+.card:active{transform:scale(.98)}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.nm{font-weight:600}.sub{color:var(--mu);font-size:13px}.chev{color:var(--mu);font-size:22px}
+.pill{color:#fff;font-weight:800;border-radius:10px;padding:6px 10px;min-width:48px;text-align:center;font-size:17px}
+.min{font-weight:800;font-size:24px;text-align:right;line-height:1}.min small{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-top:3px}
+.soon{background:var(--soon)}.soon .min{color:var(--soont)}.soon .min:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soont);margin-right:7px;animation:p 1.2s infinite}@keyframes p{50%{opacity:.25}}
+.note{font-size:13px;color:var(--mu);background:var(--card);border:1px dashed var(--ln);border-radius:12px;padding:9px 12px;margin:10px 0}
+.warn{background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--ln);z-index:900}
+.tab{flex:1;max-width:170px;background:none;border:0;color:var(--mu);font:600 12px inherit;padding:6px;border-radius:12px;cursor:pointer}.tab b{display:block;font-size:21px;font-weight:400}.tab.on{color:var(--ac)}
+#map{height:calc(100dvh - 230px);min-height:320px;border-radius:20px;margin-top:12px;overflow:hidden}
+.foot{text-align:center;font-size:11px;color:var(--mu);margin:22px 0 4px}
+</style></head><body>
+<div class="top"><div class="in" id="top"></div></div><main id="main"></main>
+<nav class="tabs"><button class="tab" data-v="home"><b>🏠</b>Home</button><button class="tab" data-v="map"><b>🗺️</b>Mappa</button><button class="tab" data-v="fav"><b>⭐</b>Preferiti</button></nav>
 <script>
 const $=s=>document.querySelector(s),R=document.documentElement;
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 R.dataset.t=rd('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-$('#th').onclick=()=>{R.dataset.t=R.dataset.t=='dark'?'light':'dark';wr('t',R.dataset.t)};
-let D=null,fav=rd('fav')||[],cur=null,cache={},pos=null,tm=null;
+let D,view='home',prev='home',cur=null,fav=rd('fav')||[],pos=null,cache={},tm,qv='';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dist=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos(a*r);return 6371000*Math.hypot(x,y)};
+const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s'/-])([a-zà-ù])/g,(m,a,b)=>a+b.toUpperCase());
+const col=l=>{let h=0;for(const c of l)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 62% 42%)`};
+const dist=(a,b,c,d)=>{const r=Math.PI/180;return 6371000*Math.hypot((c-a)*r,(d-b)*r*Math.cos(a*r))};
 const fd=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
-const byId=id=>D.stops.find(s=>s[0]==id);
-function stopCard(s){const d=pos?dist(pos[0],pos[1],s[3],s[4]):null;
- return `<div class="card" data-id="${esc(s[0])}"><div class="grow"><div class="nm">${esc(s[2])}</div><div class="sub">Cod. ${esc(s[1]||s[0])} · linee ${esc(s[5].slice(0,8).join(', '))}${d!=null?' · '+fd(d):''}</div></div>›</div>`}
-function home(){cur=null;clearInterval(tm);let h='';
- const f=fav.map(byId).filter(Boolean);
- if(f.length)h+='<h2>⭐ Preferiti</h2>'+f.map(stopCard).join('');
- if(pos){const n=[...D.stops].sort((a,b)=>dist(pos[0],pos[1],a[3],a[4])-dist(pos[0],pos[1],b[3],b[4])).slice(0,5);h+='<h2>📍 Vicino a te</h2>'+n.map(stopCard).join('')}
- else h+='<h2>📍 Vicino a te</h2><div class="card" id="loc">Consenti la posizione per vedere le fermate vicine</div>';
- $('#v').innerHTML=h;bind()}
-function bind(){document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>open(e.dataset.id));
- const l=$('#loc');if(l)l.onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];home()},()=>{l.textContent='Posizione non disponibile: usa la ricerca'})}
-$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return home();
+const byId=id=>D.stops.find(s=>s[0]==id),nearest=n=>[...D.stops].sort((a,b)=>dist(pos[0],pos[1],a[3],a[4])-dist(pos[0],pos[1],b[3],b[4])).slice(0,n);
+const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const mm=m=>m<1?'Ora':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+'′';
+const FOOT='<div class="foot">Dati: Comune di Milano / ATM, CC BY 4.0 · Mappa © OpenStreetMap</div>';
+const head=(x='')=>`<div class="row"><h1 class="grow">Milano<span>Bus</span></h1><button class="ib" id="th" aria-label="Tema">🌓</button></div>${x}`;
+const stopCard=s=>`<div class="card" data-id="${esc(s[0])}"><div class="grow"><div class="nm">${esc(tc(s[2]))}</div><div class="sub">Cod. ${esc(s[1]||s[0])} · ${esc(s[5].slice(0,7).join(' · '))}${pos?' · '+fd(dist(pos[0],pos[1],s[3],s[4])):''}</div></div><span class="chev">›</span></div>`;
+function bind(){document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openStop(e.dataset.id));
+ const t=$('#th');if(t)t.onclick=()=>{R.dataset.t=R.dataset.t=='dark'?'light':'dark';wr('t',R.dataset.t)};
+ const l=$('#loc');if(l)l.onclick=locate}
+function locate(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];render()},()=>{const l=$('#loc');if(l)l.textContent='Posizione non disponibile: usa la ricerca'})}
+function results(q){q=q.trim().toLowerCase();if(!q)return'';
  const r=D.stops.filter(s=>s[2].toLowerCase().includes(q)||String(s[1]).toLowerCase()==q||s[0].toLowerCase()==q||s[5].some(l=>l.toLowerCase()==q)).slice(0,30);
- $('#v').innerHTML='<h2>'+r.length+' risultati</h2>'+(r.map(stopCard).join('')||'<div class="sub">Nessuna fermata trovata.</div>');bind()};
-async function open(id){cur=id;$('#v').innerHTML='<div class="sub">Caricamento…</div>';
- try{cache[id]=await (await fetch('data/s/'+encodeURIComponent(id)+'.json')).json()}catch(e){$('#v').innerHTML='<div class="warn">Orari non disponibili (sei offline?).</div><button id="b">← Indietro</button>';$('#b').onclick=home;return}
- draw();clearInterval(tm);tm=setInterval(draw,15000)}
-function draw(){if(cur==null)return;const s=byId(cur),c=cache[cur],now=Date.now(),base=new Date(c.d+'T00:00:00').getTime();
- const L=c.t.map(x=>[base+x[0]*1000,x[1],x[2]]).filter(x=>x[0]>=now-30000).slice(0,12),isF=fav.includes(cur);
- const old=(Date.now()-base)/864e5>=2;
- $('#v').innerHTML=`<p><button id="b">← Indietro</button></p><div style="display:flex;align-items:center"><div class="grow"><div class="nm" style="font-size:20px">${esc(s[2])}</div><div class="sub">Cod. ${esc(s[1]||s[0])}</div></div><button class="star" id="f">${isF?'★':'☆'}</button></div>
- <div class="warn">Orari <b>programmati</b> (teorici): non includono ritardi o traffico. Il tempo reale non è ancora collegato.</div>`+
- (old?'<div class="warn">Dati non aggiornati: gli orari potrebbero non essere corretti.</div>':'')+
- (L.map(x=>{const m=Math.round((x[0]-now)/6e4);return `<div class="card ${m<=2?'soon':''}"><span class="ln">${esc(x[1])}</span><div class="grow"><div class="nm">${esc(x[2]||'—')}</div><div class="tag">PROGRAMMATO · ${new Date(x[0]).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</div></div><div class="min">${m<1?'Ora':m+' min'}</div></div>`}).join('')||'<div class="sub">Nessun passaggio programmato nelle prossime ore.</div>');
- $('#b').onclick=home;$('#f').onclick=()=>{fav=isF?fav.filter(i=>i!=cur):[...fav,cur];wr('fav',fav);draw()}}
-(async()=>{try{D=await (await fetch('data/stops.json')).json();if(navigator.geolocation&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state=='granted')navigator.geolocation.getCurrentPosition(x=>{pos=[x.coords.latitude,x.coords.longitude];if(!cur)home()})}).catch(()=>{});home()}
- catch(e){$('#v').innerHTML='<div class="warn">Dati non trovati. Esegui <code>python3 build_gtfs.py site</code> e apri la cartella <code>site</code> con un server locale.</div>'}
+ return`<h2>${r.length} risultati</h2>`+(r.map(stopCard).join('')||'<div class="sub">Nessuna fermata trovata.</div>')}
+async function load(id){if(!cache[id]||Date.now()-cache[id].at>3e5){const j=await (await fetch('data/s/'+encodeURIComponent(id)+'.json')).json();j.at=Date.now();cache[id]=j}return cache[id]}
+const deps=(c,n)=>{const now=Date.now(),b=new Date(c.d+'T00:00:00').getTime();return c.t.map(x=>[b+x[0]*1000,x[1],x[2]]).filter(x=>x[0]>=now-30000).slice(0,n)};
+const dep=x=>{const m=Math.round((x[0]-Date.now())/6e4);return`<div class="card ${m<=2?'soon':''}" style="cursor:default"><span class="pill" style="background:${col(x[1])}">${esc(x[1])}</span><div class="grow"><div class="nm">${esc(tc(x[2])||'—')}</div><div class="sub">Programmato · ${hm(x[0])}</div></div><div class="min">${mm(m)}</div></div>`};
+function render(){clearInterval(tm);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v==(view=='stop'?prev:view)));
+ if(!D)return;if(view=='stop')return stopView();
+ if(view=='home'){$('#top').innerHTML=head('<input id="q" type="search" placeholder="Cerca linea, fermata o codice" autocomplete="off">');
+  let h='<div id="res"></div><div id="home">';const f=fav.map(byId).filter(Boolean);
+  if(pos)h+='<h2>⏱ Prossimi bus</h2><div id="nx"><div class="sub">Caricamento…</div></div><h2>📍 Vicino a te</h2>'+nearest(5).map(stopCard).join('');
+  else h+='<h2>📍 Vicino a te</h2><div class="card" id="loc"><span>📍</span><div class="grow">Consenti la posizione per vedere le fermate vicine</div></div>';
+  if(f.length)h+='<h2>⭐ Preferiti</h2>'+f.map(stopCard).join('');
+  $('#main').innerHTML=h+'</div>'+FOOT;const q=$('#q');q.value=qv;
+  q.oninput=e=>{qv=e.target.value;$('#res').innerHTML=results(qv);$('#home').style.display=qv.trim()?'none':'';bind()};
+  if(qv.trim()){$('#res').innerHTML=results(qv);$('#home').style.display='none'}
+  bind();if(pos)nx()}
+ else if(view=='fav'){$('#top').innerHTML=head();const f=fav.map(byId).filter(Boolean);
+  $('#main').innerHTML='<h2>⭐ Fermate preferite</h2>'+(f.map(stopCard).join('')||'<div class="note">Nessun preferito. Apri una fermata e tocca la stella.</div>')+FOOT;bind()}
+ else mapView()}
+async function nx(){const s=nearest(1)[0],el=$('#nx');try{const c=await load(s[0]);const d=deps(c,3);
+ if(el)el.innerHTML=`<div class="sub" style="margin:0 4px 8px">${esc(tc(s[2]))}</div>`+(d.map(dep).join('')||'<div class="sub">Nessun passaggio a breve.</div>');tm=setInterval(nx,15000)}catch(e){if(el)el.innerHTML='<div class="sub">Orari non disponibili.</div>'}}
+async function openStop(id){if(view!='stop')prev=view;view='stop';cur=id;$('#main').innerHTML='<div class="sub" style="margin-top:18px">Caricamento…</div>';const s=byId(id);
+ $('#top').innerHTML=`<div class="row"><button class="ib" id="bk">←</button><div class="grow"><div style="font-size:20px;font-weight:700">${esc(tc(s[2]))}</div><div style="opacity:.75;font-size:13px">Cod. ${esc(s[1]||s[0])}</div></div><button class="ib" id="fv"></button></div>`;
+ $('#bk').onclick=()=>{view=prev;render()};try{await load(id)}catch(e){$('#main').innerHTML='<div class="warn">Orari non disponibili (sei offline?).</div>';return}
+ stopView();tm=setInterval(stopView,15000)}
+function stopView(){const s=byId(cur),c=cache[cur];if(!s||!c)return;const isF=fav.includes(cur),f=$('#fv');f.textContent=isF?'★':'☆';
+ f.onclick=()=>{fav=isF?fav.filter(i=>i!=cur):[...fav,cur];wr('fav',fav);stopView()};
+ const old=(Date.now()-new Date(c.d+'T00:00:00').getTime())/864e5>=2,d=deps(c,12);
+ $('#main').innerHTML='<div class="note">🕒 <b>Orari programmati</b> (teorici): non includono ritardi o traffico. Il tempo reale non è ancora collegato.</div>'+(old?'<div class="warn">Dati non aggiornati: gli orari potrebbero non essere corretti.</div>':'')+(d.map(dep).join('')||'<div class="sub">Nessun passaggio programmato a breve.</div>')+FOOT}
+const LC='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.';
+const loadL=()=>window.L?Promise.resolve():new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=LC+'min.css';document.head.append(l);const s=document.createElement('script');s.src=LC+'min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function mapView(){$('#top').innerHTML=head();$('#main').innerHTML='<div id="map"></div><div class="note" id="mh">Avvicina la mappa per vedere le fermate.</div>'+FOOT;$('#th').onclick=()=>{R.dataset.t=R.dataset.t=='dark'?'light':'dark';wr('t',R.dataset.t)};
+ try{await loadL()}catch(e){$('#map').innerHTML='<div class="warn">Mappa non disponibile offline.</div>';return}
+ const map=L.map('map').setView(pos||[45.4642,9.19],pos?16:14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ const g=L.layerGroup().addTo(map);if(pos)L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#ef4444',fillOpacity:1}).addTo(map);
+ const draw=()=>{g.clearLayers();const z=map.getZoom();$('#mh').style.display=z<15?'':'none';if(z<15)return;const b=map.getBounds();
+  D.stops.filter(s=>b.contains([s[3],s[4]])).slice(0,250).forEach(s=>L.circleMarker([s[3],s[4]],{radius:8,color:'#fff',weight:2,fillColor:'#1d9bd1',fillOpacity:1}).addTo(g).bindTooltip(tc(s[2])).on('click',()=>openStop(s[0])))};
+ map.on('moveend',draw);draw()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.v;qv='';render()});
+(async()=>{try{D=await (await fetch('data/stops.json')).json()}catch(e){$('#top').innerHTML=head();$('#main').innerHTML='<div class="warn">Dati non trovati.</div>';return}
+ render();if(navigator.permissions&&navigator.geolocation)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state=='granted')locate()}).catch(()=>{});
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script></body></html>
